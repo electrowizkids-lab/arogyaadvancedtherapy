@@ -5,15 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CONDITIONS_DETAIL } from "@/lib/conditions-data";
 
 export const Route = createFileRoute("/conditions/")({
-  head: () => ({
-    meta: [
-      { title: "Conditions We Treat — Aarogya Clinic Physiotherapy Delhi" },
-      { name: "description", content: "Back pain, sciatica, knee pain, frozen shoulder, sports injuries, post-surgical rehab and more — expert physiotherapy in Delhi & online Pan-India." },
-      { property: "og:title", content: "Conditions We Treat — Aarogya Clinic" },
-      { property: "og:description", content: "Evidence-based physiotherapy for 9+ common and complex conditions." },
-    ],
-    links: [{ rel: "canonical", href: "/conditions" }],
-  }),
+
   component: Conditions,
 });
 

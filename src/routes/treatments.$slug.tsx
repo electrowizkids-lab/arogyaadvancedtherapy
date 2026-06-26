@@ -11,53 +11,6 @@ export const Route = createFileRoute("/treatments/$slug")({
     if (!treatment) throw notFound();
     return { treatment };
   },
-  head: ({ loaderData, params }) => {
-    const t = loaderData?.treatment;
-    const title = t ? `${t.name} — Modern Physiotherapy in Delhi | Aarogya Clinic` : "Treatment — Aarogya Clinic";
-    const desc = t ? `${t.shortDesc} Experience ${t.name.toLowerCase()} at Aarogya Clinic — evidence-based, safe and effective physiotherapy in Delhi and online.` : "";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:type", content: "article" },
-        { property: "og:url", content: `/treatments/${params.slug}` },
-      ],
-      links: [{ rel: "canonical", href: `/treatments/${params.slug}` }],
-      scripts: t
-        ? [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "MedicalTherapy",
-                name: t.name,
-                description: t.overview,
-              }),
-            },
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                mainEntity: t.faqs.map((f) => ({
-                  "@type": "Question",
-                  name: f.q,
-                  acceptedAnswer: { "@type": "Answer", text: f.a },
-                })),
-              }),
-            },
-          ]
-        : [],
-    };
-  },
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-3xl px-5 py-32 text-center">
-      <h1 className="font-serif text-3xl">Treatment not found</h1>
-      <Link to="/treatments" className="mt-6 inline-block text-primary underline">Back to all treatments</Link>
-    </div>
-  ),
   component: TreatmentPage,
 });
 

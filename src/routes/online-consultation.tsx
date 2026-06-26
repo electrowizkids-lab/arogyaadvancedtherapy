@@ -5,15 +5,7 @@ import { Button } from "@/components/ui/button";
 import onlineConsult from "@/assets/online-consult.jpg";
 
 export const Route = createFileRoute("/online-consultation")({
-  head: () => ({
-    meta: [
-      { title: "Online Physiotherapy Consultation — Pan-India | Aarogya Clinic" },
-      { name: "description", content: "Get expert physiotherapy advice from anywhere in India via secure video consultation, personalised exercise plan and follow-up reviews." },
-      { property: "og:title", content: "Online Physiotherapy Consultation — Pan-India" },
-      { property: "og:description", content: "Video consultation, exercise plan, follow-up reviews — wherever you are in India." },
-    ],
-    links: [{ rel: "canonical", href: "/online-consultation" }],
-  }),
+
   component: OnlineConsult,
 });
 

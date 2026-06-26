@@ -4,29 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/faq")({
-  head: () => ({
-    meta: [
-      { title: "Physiotherapy FAQs — Aarogya Clinic Delhi" },
-      { name: "description", content: "Answers to the most common questions about physiotherapy, appointments, home visits, online consultations and insurance." },
-      { property: "og:title", content: "Physiotherapy FAQs — Aarogya Clinic" },
-      { property: "og:description", content: "Common questions about appointments, treatments, home visits and online consultations." },
-    ],
-    links: [{ rel: "canonical", href: "/faq" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }),
-      },
-    ],
-  }),
+
   component: FAQ,
 });
 

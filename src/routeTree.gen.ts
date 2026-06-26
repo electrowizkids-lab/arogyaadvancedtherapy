@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TreatmentsRouteImport } from './routes/treatments'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as OnlineConsultationRouteImport } from './routes/online-consultation'
 import { Route as HomeVisitRouteImport } from './routes/home-visit'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -18,26 +17,18 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConditionsRouteImport } from './routes/conditions'
 import { Route as BookAppointmentRouteImport } from './routes/book-appointment'
 import { Route as BlogRouteImport } from './routes/blog'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TreatmentsIndexRouteImport } from './routes/treatments.index'
 import { Route as ConditionsIndexRouteImport } from './routes/conditions.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as TreatmentsSlugRouteImport } from './routes/treatments.$slug'
 import { Route as ConditionsSlugRouteImport } from './routes/conditions.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
-import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 
 const TreatmentsRoute = TreatmentsRouteImport.update({
   id: '/treatments',
   path: '/treatments',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnlineConsultationRoute = OnlineConsultationRouteImport.update({
@@ -75,11 +66,6 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -105,11 +91,6 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/',
   getParentRoute: () => BlogRoute,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminRoute,
-} as any)
 const TreatmentsSlugRoute = TreatmentsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -125,16 +106,10 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BlogRoute,
 } as any)
-const AdminDashboardRoute = AdminDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AdminRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
   '/book-appointment': typeof BookAppointmentRoute
   '/conditions': typeof ConditionsRouteWithChildren
@@ -142,13 +117,10 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/home-visit': typeof HomeVisitRoute
   '/online-consultation': typeof OnlineConsultationRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/treatments': typeof TreatmentsRouteWithChildren
-  '/admin/dashboard': typeof AdminDashboardRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/conditions/$slug': typeof ConditionsSlugRoute
   '/treatments/$slug': typeof TreatmentsSlugRoute
-  '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/conditions/': typeof ConditionsIndexRoute
   '/treatments/': typeof TreatmentsIndexRoute
@@ -161,12 +133,9 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/home-visit': typeof HomeVisitRoute
   '/online-consultation': typeof OnlineConsultationRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/admin/dashboard': typeof AdminDashboardRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/conditions/$slug': typeof ConditionsSlugRoute
   '/treatments/$slug': typeof TreatmentsSlugRoute
-  '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/conditions': typeof ConditionsIndexRoute
   '/treatments': typeof TreatmentsIndexRoute
@@ -175,7 +144,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRouteWithChildren
   '/blog': typeof BlogRouteWithChildren
   '/book-appointment': typeof BookAppointmentRoute
   '/conditions': typeof ConditionsRouteWithChildren
@@ -183,13 +151,10 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/home-visit': typeof HomeVisitRoute
   '/online-consultation': typeof OnlineConsultationRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/treatments': typeof TreatmentsRouteWithChildren
-  '/admin/dashboard': typeof AdminDashboardRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/conditions/$slug': typeof ConditionsSlugRoute
   '/treatments/$slug': typeof TreatmentsSlugRoute
-  '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/conditions/': typeof ConditionsIndexRoute
   '/treatments/': typeof TreatmentsIndexRoute
@@ -199,7 +164,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/admin'
     | '/blog'
     | '/book-appointment'
     | '/conditions'
@@ -207,13 +171,10 @@ export interface FileRouteTypes {
     | '/faq'
     | '/home-visit'
     | '/online-consultation'
-    | '/sitemap.xml'
     | '/treatments'
-    | '/admin/dashboard'
     | '/blog/$slug'
     | '/conditions/$slug'
     | '/treatments/$slug'
-    | '/admin/'
     | '/blog/'
     | '/conditions/'
     | '/treatments/'
@@ -226,12 +187,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/home-visit'
     | '/online-consultation'
-    | '/sitemap.xml'
-    | '/admin/dashboard'
     | '/blog/$slug'
     | '/conditions/$slug'
     | '/treatments/$slug'
-    | '/admin'
     | '/blog'
     | '/conditions'
     | '/treatments'
@@ -239,7 +197,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/admin'
     | '/blog'
     | '/book-appointment'
     | '/conditions'
@@ -247,13 +204,10 @@ export interface FileRouteTypes {
     | '/faq'
     | '/home-visit'
     | '/online-consultation'
-    | '/sitemap.xml'
     | '/treatments'
-    | '/admin/dashboard'
     | '/blog/$slug'
     | '/conditions/$slug'
     | '/treatments/$slug'
-    | '/admin/'
     | '/blog/'
     | '/conditions/'
     | '/treatments/'
@@ -262,7 +216,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRouteWithChildren
   BlogRoute: typeof BlogRouteWithChildren
   BookAppointmentRoute: typeof BookAppointmentRoute
   ConditionsRoute: typeof ConditionsRouteWithChildren
@@ -270,7 +223,6 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   HomeVisitRoute: typeof HomeVisitRoute
   OnlineConsultationRoute: typeof OnlineConsultationRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TreatmentsRoute: typeof TreatmentsRouteWithChildren
 }
 
@@ -281,13 +233,6 @@ declare module '@tanstack/react-router' {
       path: '/treatments'
       fullPath: '/treatments'
       preLoaderRoute: typeof TreatmentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/online-consultation': {
@@ -339,13 +284,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/about': {
       id: '/about'
       path: '/about'
@@ -381,13 +319,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof BlogRoute
     }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/treatments/$slug': {
       id: '/treatments/$slug'
       path: '/$slug'
@@ -409,27 +340,8 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof BlogRoute
     }
-    '/admin/dashboard': {
-      id: '/admin/dashboard'
-      path: '/dashboard'
-      fullPath: '/admin/dashboard'
-      preLoaderRoute: typeof AdminDashboardRouteImport
-      parentRoute: typeof AdminRoute
-    }
   }
 }
-
-interface AdminRouteChildren {
-  AdminDashboardRoute: typeof AdminDashboardRoute
-  AdminIndexRoute: typeof AdminIndexRoute
-}
-
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminDashboardRoute: AdminDashboardRoute,
-  AdminIndexRoute: AdminIndexRoute,
-}
-
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface BlogRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
@@ -474,7 +386,6 @@ const TreatmentsRouteWithChildren = TreatmentsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRouteWithChildren,
   BlogRoute: BlogRouteWithChildren,
   BookAppointmentRoute: BookAppointmentRoute,
   ConditionsRoute: ConditionsRouteWithChildren,
@@ -482,19 +393,8 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   HomeVisitRoute: HomeVisitRoute,
   OnlineConsultationRoute: OnlineConsultationRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TreatmentsRoute: TreatmentsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -4,42 +4,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { BLOG_POSTS, formatPostDate } from "@/lib/blog-data";
 
 export const Route = createFileRoute("/blog/")({
-  head: () => ({
-    meta: [
-      { title: "Physiotherapy Blog — Pain, Recovery & Movement | Aarogya Clinic" },
-      {
-        name: "description",
-        content:
-          "Evidence-based articles on back pain, sciatica, knee OA, frozen shoulder, posture and recovery — written by Dr. Aarogya Physiotherapist.",
-      },
-      { property: "og:title", content: "Physiotherapy Blog | Aarogya Clinic" },
-      {
-        property: "og:description",
-        content:
-          "Clinician-written, evidence-based guides for patients across India.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "/blog" },
-    ],
-    links: [{ rel: "canonical", href: "/blog" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Blog",
-          name: "Aarogya Clinic Physiotherapy Blog",
-          blogPost: BLOG_POSTS.map((p) => ({
-            "@type": "BlogPosting",
-            headline: p.title,
-            datePublished: p.publishedAt,
-            author: { "@type": "Person", name: p.author },
-            url: `/blog/${p.slug}`,
-          })),
-        }),
-      },
-    ],
-  }),
+
   component: BlogIndex,
 });
 

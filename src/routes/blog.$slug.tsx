@@ -10,55 +10,7 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!post) throw notFound();
     return { post };
   },
-  head: ({ loaderData, params }) => {
-    const p = loaderData?.post;
-    const title = p ? `${p.title} | Aarogya Clinic Blog` : "Article — Aarogya Clinic";
-    const desc = p?.excerpt ?? "";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: p?.title ?? title },
-        { property: "og:description", content: desc },
-        { property: "og:type", content: "article" },
-        { property: "og:url", content: `/blog/${params.slug}` },
-        ...(p
-          ? [
-              { property: "article:published_time", content: p.publishedAt },
-              { property: "article:author", content: p.author },
-              { property: "article:section", content: p.category },
-            ]
-          : []),
-      ],
-      links: [{ rel: "canonical", href: `/blog/${params.slug}` }],
-      scripts: p
-        ? [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "BlogPosting",
-                headline: p.title,
-                description: p.excerpt,
-                datePublished: p.publishedAt,
-                author: { "@type": "Person", name: p.author },
-                publisher: { "@type": "Organization", name: SITE.name },
-                articleSection: p.category,
-                keywords: p.tags.join(", "),
-              }),
-            },
-          ]
-        : [],
-    };
-  },
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-3xl px-5 py-32 text-center">
-      <h1 className="font-serif text-3xl">Article not found</h1>
-      <Link to="/blog" className="mt-6 inline-block text-primary underline">
-        Back to all articles
-      </Link>
-    </div>
-  ),
+
   component: BlogPostPage,
 });
 

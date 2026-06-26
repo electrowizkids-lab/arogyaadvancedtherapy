@@ -11,54 +11,6 @@ export const Route = createFileRoute("/conditions/$slug")({
     if (!condition) throw notFound();
     return { condition };
   },
-  head: ({ loaderData, params }) => {
-    const c = loaderData?.condition;
-    const title = c ? `${c.name} — Physiotherapy Treatment in Delhi | Aarogya Clinic` : "Condition — Aarogya Clinic";
-    const desc = c ? `${c.shortDesc} Evidence-based physiotherapy for ${c.name.toLowerCase()} at Aarogya Clinic, Delhi. In-clinic, home visit & online consultation Pan-India.` : "";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:type", content: "article" },
-        { property: "og:url", content: `/conditions/${params.slug}` },
-      ],
-      links: [{ rel: "canonical", href: `/conditions/${params.slug}` }],
-      scripts: c
-        ? [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "MedicalCondition",
-                name: c.name,
-                description: c.overview,
-                possibleTreatment: c.relatedTreatments.map((s) => ({ "@type": "MedicalTherapy", name: s })),
-              }),
-            },
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                mainEntity: c.faqs.map((f) => ({
-                  "@type": "Question",
-                  name: f.q,
-                  acceptedAnswer: { "@type": "Answer", text: f.a },
-                })),
-              }),
-            },
-          ]
-        : [],
-    };
-  },
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-3xl px-5 py-32 text-center">
-      <h1 className="font-serif text-3xl">Condition not found</h1>
-      <Link to="/conditions" className="mt-6 inline-block text-primary underline">Back to all conditions</Link>
-    </div>
-  ),
   component: ConditionPage,
 });
 

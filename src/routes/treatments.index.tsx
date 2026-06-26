@@ -5,15 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TREATMENTS_DETAIL } from "@/lib/treatments-data";
 
 export const Route = createFileRoute("/treatments/")({
-  head: () => ({
-    meta: [
-      { title: "Physiotherapy Treatments — Aarogya Clinic Delhi" },
-      { name: "description", content: "Manual therapy, dry needling, electrotherapy, ultrasound, kinesio taping, exercise therapy & more — modern, evidence-based physiotherapy treatments." },
-      { property: "og:title", content: "Physiotherapy Treatments — Aarogya Clinic" },
-      { property: "og:description", content: "Modern evidence-based physiotherapy modalities used at Aarogya Clinic." },
-    ],
-    links: [{ rel: "canonical", href: "/treatments" }],
-  }),
+
   component: Treatments,
 });
 

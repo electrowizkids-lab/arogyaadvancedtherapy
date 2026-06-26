@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Home, Hospital, Loader2, Video, CalendarCheck } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Home, Hospital, Video, CalendarCheck, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
@@ -10,18 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { CONDITIONS, SITE } from "@/lib/site";
-import { confirmAppointment, fetchAvailableSlots, type SimpleSlot, ApiError } from "@/lib/api";
 
 export const Route = createFileRoute("/book-appointment")({
-  head: () => ({
-    meta: [
-      { title: "Book a Physiotherapy Appointment — Aarogya Clinic Delhi" },
-      { name: "description", content: "Book your physiotherapy appointment in 60 seconds. In-clinic Delhi, home visit across NCR, or online consultation Pan-India." },
-      { property: "og:title", content: "Book Appointment — Aarogya Clinic" },
-      { property: "og:description", content: "Book in 60 seconds. In-clinic · Home visit · Online." },
-    ],
-    links: [{ rel: "canonical", href: "/book-appointment" }],
-  }),
   component: BookAppointment,
 });
 
@@ -33,6 +23,11 @@ const SERVICES: { id: ServiceType; title: string; sub: string; icon: any }[] = [
   { id: "online", title: "Online Consultation", sub: "Pan-India", icon: Video },
 ];
 
+const TIME_PREFERENCES = [
+  "Morning (9 AM – 12 PM)",
+  "Afternoon (12 PM – 4 PM)",
+  "Evening (4 PM – 7 PM)",
+];
 
 function useUpcomingDates(days = 14) {
   return useMemo(() => {
@@ -48,13 +43,21 @@ function useUpcomingDates(days = 14) {
   }, [days]);
 }
 
+// Build the WhatsApp deep link from the clinic number + a pre-filled message.
+function buildWhatsAppLink(message: string) {
+  // Extract just the digits from the configured WhatsApp link / phone.
+  const digits = SITE.whatsapp.replace(/\D/g, "").replace(/^0+/, "");
+  const number = digits || SITE.phoneHref.replace(/\D/g, "");
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
 function BookAppointment() {
   const [step, setStep] = useState(1);
   const [service, setService] = useState<ServiceType | null>(null);
   const [condition, setCondition] = useState<string>("");
   const [symptoms, setSymptoms] = useState("");
   const [date, setDate] = useState<string>("");
-  const [selectedSlot, setSelectedSlot] = useState<SimpleSlot | null>(null);
+  const [timePref, setTimePref] = useState<string>("");
   const [form, setForm] = useState({
     full_name: "",
     phone: "",
@@ -63,140 +66,63 @@ function BookAppointment() {
     gender: "" as "" | "male" | "female" | "other",
     city: "",
     address: "",
-    previous_treatment: false,
     referral_source: "",
   });
-  const [submitting, setSubmitting] = useState(false);
-  const [confirmation, setConfirmation] = useState<string | null>(null);
+
   const dates = useUpcomingDates(14);
-
-  // Live slots from Hostinger MySQL via get-slots.php
-  const [dbSlots, setDbSlots] = useState<SimpleSlot[] | null>(null);
-  const [slotsLoading, setSlotsLoading] = useState(false);
-  const [slotsError, setSlotsError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setSlotsLoading(true);
-    fetchAvailableSlots()
-      .then((s) => { if (active) { setDbSlots(s); setSlotsError(null); } })
-      .catch((e) => { if (active) setSlotsError(e?.message ?? "Failed to load slots"); })
-      .finally(() => { if (active) setSlotsLoading(false); });
-    return () => { active = false; };
-  }, []);
-
-  const formatSlot = (iso: string) =>
-    new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-  const slotsForDate = useMemo(() => {
-    if (!dbSlots || !date) return [] as SimpleSlot[];
-    return dbSlots.filter((s) => {
-      const d = new Date(s.slot_time);
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      return iso === date;
-    });
-  }, [dbSlots, date]);
-
-  const { morningSlots, eveningSlots } = useMemo(() => {
-    const m: SimpleSlot[] = [], e: SimpleSlot[] = [];
-    for (const s of slotsForDate) {
-      (new Date(s.slot_time).getHours() < 13 ? m : e).push(s);
-    }
-    return { morningSlots: m, eveningSlots: e };
-  }, [slotsForDate]);
 
   const next = () => setStep((s) => Math.min(4, s + 1));
   const back = () => setStep((s) => Math.max(1, s - 1));
 
   const canNext1 = !!service;
   const canNext2 = !!condition;
-  const canNext3 = !!date && !!selectedSlot;
+  const canNext3 = !!date && !!timePref;
 
-  async function refreshSlots() {
-    setSlotsLoading(true);
-    try {
-      const s = await fetchAvailableSlots();
-      setDbSlots(s);
-      setSlotsError(null);
-    } catch (e: any) {
-      setSlotsError(e?.message ?? "Failed to refresh slots");
-    } finally {
-      setSlotsLoading(false);
-    }
-  }
-
-  async function handleSubmit() {
-    if (!service || !selectedSlot) {
-      toast.error("Please select an available time slot.");
+  function handleConfirm() {
+    if (!service) {
+      toast.error("Please choose a service.");
       return;
     }
-    if (!form.full_name || !form.phone || !form.email) {
-      toast.error("Please fill name, phone and email.");
+    if (!form.full_name || !form.phone) {
+      toast.error("Please fill in your name and phone number.");
       return;
     }
-    setSubmitting(true);
-    try {
-      const res = await confirmAppointment({
-        slot_id: selectedSlot.id,
-        service_type: service,
-        condition: condition || null,
-        symptoms: symptoms || null,
-        full_name: form.full_name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        age: form.age ? Number(form.age) : null,
-        gender: form.gender || null,
-        city: form.city || null,
-        address: form.address || null,
-        previous_treatment: form.previous_treatment,
-        referral_source: form.referral_source || null,
-      });
-      setConfirmation(res.confirmation);
-      setStep(5);
-    } catch (e: any) {
-      if (e instanceof ApiError && e.status === 409) {
-        toast.error("That slot was just taken by someone else. Please pick another time.");
-        setSelectedSlot(null);
-        await refreshSlots();
-      } else {
-        toast.error(e?.message ?? "Booking failed. Please try again.");
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
-  if (confirmation) {
-    return (
-      <section className="min-h-[80vh] grid place-items-center px-5 py-20 bg-gradient-to-b from-ivory to-background">
-        <div className="max-w-xl w-full text-center p-10 rounded-3xl bg-card border border-border shadow-[var(--shadow-elegant)] animate-fade-up">
-          <div className="mx-auto h-16 w-16 rounded-full bg-success/15 text-success grid place-items-center">
-            <CheckCircle2 className="size-9" />
-          </div>
-          <h1 className="mt-6 font-serif text-3xl md:text-4xl">You're booked in!</h1>
-          <p className="mt-3 text-muted-foreground">We'll confirm shortly on WhatsApp and email.</p>
-          <p className="mt-6 inline-block px-4 py-2 rounded-full bg-ivory border border-border font-mono text-sm">
-            Confirmation · <span className="text-primary">{confirmation}</span>
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3 justify-center">
-            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
-              <Button variant="coral" size="lg" className="rounded-full">Open WhatsApp</Button>
-            </a>
-            <a href="/">
-              <Button variant="outline" size="lg" className="rounded-full">Back to home</Button>
-            </a>
-          </div>
-        </div>
-      </section>
-    );
+    const serviceTitle = SERVICES.find((s) => s.id === service)?.title ?? "";
+    const prettyDate = date
+      ? new Date(date).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })
+      : "—";
+
+    const lines = [
+      `*New Appointment Request — ${SITE.name}*`,
+      ``,
+      `🩺 Service: ${serviceTitle}`,
+      `📅 Preferred date: ${prettyDate}`,
+      `⏰ Preferred time: ${timePref || "—"}`,
+      `💬 Condition: ${condition || "—"}`,
+      symptoms ? `📝 Symptoms: ${symptoms}` : ``,
+      ``,
+      `👤 Name: ${form.full_name}`,
+      `📞 Phone: ${form.phone}`,
+      form.email ? `✉️ Email: ${form.email}` : ``,
+      form.age ? `🎂 Age: ${form.age}` : ``,
+      form.gender ? `⚧ Gender: ${form.gender}` : ``,
+      form.city ? `📍 City: ${form.city}` : ``,
+      service === "home_visit" && form.address ? `🏠 Address: ${form.address}` : ``,
+      form.referral_source ? `🔎 Heard via: ${form.referral_source}` : ``,
+    ].filter(Boolean);
+
+    const link = buildWhatsAppLink(lines.join("\n"));
+    window.open(link, "_blank", "noopener,noreferrer");
+    toast.success("Opening WhatsApp with your details pre-filled…");
   }
 
   return (
     <>
       <PageHero
         eyebrow="Book Appointment"
-        title={<>Booked in <span className="gradient-text">under a minute</span>.</>}
-        subtitle="Pick a service, a time that works, and we'll handle the rest. We confirm every booking personally."
+        title={<>Request your visit <span className="gradient-text">in under a minute</span>.</>}
+        subtitle="Tell us what you need and we'll confirm your slot personally on WhatsApp or by phone."
       />
 
       <section className="pb-24 -mt-10">
@@ -262,9 +188,9 @@ function BookAppointment() {
 
             {step === 3 && (
               <div className="animate-fade-up space-y-6">
-                <h2 className="font-serif text-2xl md:text-3xl">Pick a date & time</h2>
+                <h2 className="font-serif text-2xl md:text-3xl">Pick a preferred date & time</h2>
                 <div>
-                  <Label className="mb-3 block">Available dates</Label>
+                  <Label className="mb-3 block">Preferred date</Label>
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                     {dates.map((d) => {
                       const iso = d.toISOString().slice(0, 10);
@@ -285,40 +211,23 @@ function BookAppointment() {
                   </div>
                 </div>
                 {date && (
-                  <div className="space-y-4 animate-fade-up">
-                    {slotsLoading && (
-                      <p className="text-sm text-muted-foreground">Loading available times…</p>
-                    )}
-                    {slotsError && (
-                      <p className="text-xs text-destructive">
-                        Couldn't reach booking API: {slotsError}
-                      </p>
-                    )}
-                    {!slotsLoading && !slotsError && slotsForDate.length === 0 && (
-                      <p className="text-sm text-muted-foreground">
-                        No slots available for this date. Please pick another date or contact us on WhatsApp.
-                      </p>
-                    )}
-                    {morningSlots.length > 0 && (
-                      <div>
-                        <Label className="mb-3 block">Morning</Label>
-                        <div className="flex flex-wrap gap-2">
-                          {morningSlots.map((s) => (
-                            <button key={s.id} type="button" onClick={() => setSelectedSlot(s)} className={cn("px-4 py-2 rounded-full border text-sm transition-all", selectedSlot?.id === s.id ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/40")}>{formatSlot(s.slot_time)}</button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {eveningSlots.length > 0 && (
-                      <div>
-                        <Label className="mb-3 block">Evening</Label>
-                        <div className="flex flex-wrap gap-2">
-                          {eveningSlots.map((s) => (
-                            <button key={s.id} type="button" onClick={() => setSelectedSlot(s)} className={cn("px-4 py-2 rounded-full border text-sm transition-all", selectedSlot?.id === s.id ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/40")}>{formatSlot(s.slot_time)}</button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                  <div className="space-y-3 animate-fade-up">
+                    <Label className="mb-1 block">Preferred time</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {TIME_PREFERENCES.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setTimePref(t)}
+                          className={cn("px-4 py-2 rounded-full border text-sm transition-all", timePref === t ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/40")}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      We'll confirm the exact slot with you on WhatsApp.
+                    </p>
                   </div>
                 )}
               </div>
@@ -337,15 +246,15 @@ function BookAppointment() {
                     <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91 …" required />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Email</Label>
-                    <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+                    <Label>Email (optional)</Label>
+                    <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Age</Label>
+                    <Label>Age (optional)</Label>
                     <Input type="number" min={1} max={120} value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Gender</Label>
+                    <Label>Gender (optional)</Label>
                     <Select value={form.gender} onValueChange={(v) => setForm({ ...form, gender: v as any })}>
                       <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent>
@@ -356,7 +265,7 @@ function BookAppointment() {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>City / State</Label>
+                    <Label>City / State (optional)</Label>
                     <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
                   </div>
                 </div>
@@ -383,8 +292,19 @@ function BookAppointment() {
                 <div className="mt-5 p-5 rounded-2xl bg-ivory border border-border text-sm grid sm:grid-cols-2 gap-3">
                   <div><CalendarCheck className="size-4 text-primary inline mr-1.5" /> {SERVICES.find(s => s.id === service)?.title}</div>
                   <div>📅 {date && new Date(date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</div>
-                  <div>⏰ {selectedSlot ? formatSlot(selectedSlot.slot_time) : "—"}</div>
+                  <div>⏰ {timePref || "—"}</div>
                   <div>🩺 {condition || "—"}</div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <Button variant="coral" size="lg" className="rounded-full flex-1" onClick={handleConfirm}>
+                    <MessageCircle className="size-4" /> Send request on WhatsApp
+                  </Button>
+                  <a href={SITE.phoneHref} className="flex-1">
+                    <Button variant="outline" size="lg" className="rounded-full w-full">
+                      <Phone className="size-4" /> Call the clinic
+                    </Button>
+                  </a>
                 </div>
               </div>
             )}
@@ -394,7 +314,7 @@ function BookAppointment() {
             <Button variant="ghost" onClick={back} disabled={step === 1} className="rounded-full">
               <ArrowLeft className="size-4" /> Back
             </Button>
-            {step < 4 ? (
+            {step < 4 && (
               <Button
                 variant="coral"
                 size="lg"
@@ -403,10 +323,6 @@ function BookAppointment() {
                 disabled={(step === 1 && !canNext1) || (step === 2 && !canNext2) || (step === 3 && !canNext3)}
               >
                 Continue <ArrowRight className="size-4" />
-              </Button>
-            ) : (
-              <Button variant="coral" size="lg" className="rounded-full" onClick={handleSubmit} disabled={submitting}>
-                {submitting ? <><Loader2 className="size-4 animate-spin" /> Confirming…</> : <>Confirm booking <ArrowRight className="size-4" /></>}
               </Button>
             )}
           </div>

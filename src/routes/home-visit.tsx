@@ -4,15 +4,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/home-visit")({
-  head: () => ({
-    meta: [
-      { title: "Home Visit Physiotherapy in Delhi NCR — Aarogya Clinic" },
-      { name: "description", content: "Expert physiotherapist visits your home in Delhi NCR — South Delhi, Gurugram, Noida, Faridabad, Ghaziabad. Portable equipment, personalised care." },
-      { property: "og:title", content: "Home Visit Physiotherapy in Delhi NCR" },
-      { property: "og:description", content: "Premium physiotherapy at home across Delhi NCR — portable equipment, personalised care." },
-    ],
-    links: [{ rel: "canonical", href: "/home-visit" }],
-  }),
+
   component: HomeVisit,
 });
 

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { z } from "zod";
-import { Phone, Mail, MapPin, Clock, MessageCircle, Loader2 } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
@@ -12,15 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact Aarogya Clinic — Delhi Physiotherapy" },
-      { name: "description", content: "Call, WhatsApp or email us. Visit our Delhi clinic. We respond within an hour during clinic hours." },
-      { property: "og:title", content: "Contact Aarogya Clinic" },
-      { property: "og:description", content: "Reach the Aarogya Clinic team in Delhi." },
-    ],
-    links: [{ rel: "canonical", href: "/contact" }],
-  }),
   component: Contact,
 });
 
@@ -32,9 +22,13 @@ const ContactSchema = z.object({
   message: z.string().trim().min(10, "Tell us a little more").max(2000),
 });
 
-function Contact() {
-  const [loading, setLoading] = useState(false);
+function buildWhatsAppLink(message: string) {
+  const digits = SITE.whatsapp.replace(/\D/g, "").replace(/^0+/, "");
+  const number = digits || SITE.phoneHref.replace(/\D/g, "");
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
 
+function Contact() {
   return (
     <>
       <PageHero
@@ -46,7 +40,7 @@ function Contact() {
         <div className="mx-auto max-w-6xl px-5 md:px-8 grid lg:grid-cols-[1.1fr_1fr] gap-12">
           <form
             className="p-7 md:p-9 rounded-3xl bg-card border border-border space-y-5"
-            onSubmit={async (e) => {
+            onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
               const parsed = ContactSchema.safeParse(Object.fromEntries(fd));
@@ -54,10 +48,19 @@ function Contact() {
                 toast.error(parsed.error.issues[0]?.message ?? "Please check the form");
                 return;
               }
-              setLoading(true);
-              await new Promise((r) => setTimeout(r, 700));
-              setLoading(false);
-              toast.success("Message sent! We'll reach out shortly.");
+              const d = parsed.data;
+              const msg = [
+                `*New enquiry — ${SITE.name}*`,
+                ``,
+                `👤 Name: ${d.name}`,
+                `📞 Phone: ${d.phone}`,
+                `✉️ Email: ${d.email}`,
+                `🩺 Subject: ${d.subject}`,
+                ``,
+                `💬 ${d.message}`,
+              ].join("\n");
+              window.open(buildWhatsAppLink(msg), "_blank", "noopener,noreferrer");
+              toast.success("Opening WhatsApp with your message…");
               (e.target as HTMLFormElement).reset();
             }}
           >
@@ -94,8 +97,8 @@ function Contact() {
               <Label htmlFor="message">Message</Label>
               <Textarea id="message" name="message" rows={5} required />
             </div>
-            <Button type="submit" variant="coral" size="lg" className="w-full rounded-full" disabled={loading}>
-              {loading ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : "Send message"}
+            <Button type="submit" variant="coral" size="lg" className="w-full rounded-full">
+              <MessageCircle className="size-4" /> Send via WhatsApp
             </Button>
           </form>
 

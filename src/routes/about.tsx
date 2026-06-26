@@ -5,15 +5,6 @@ import { Button } from "@/components/ui/button";
 import heroDoctor from "@/assets/hero-doctor.jpg";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About Aarogya Clinic — Our Story & Mission" },
-      { name: "description", content: "Founded in Delhi with a Pan-India mission — to make evidence-based physiotherapy accessible, personal, and life-changing." },
-      { property: "og:title", content: "About Aarogya Clinic" },
-      { property: "og:description", content: "Delhi-born, Pan-India physiotherapy clinic with 15+ years of experience and 10,000+ patients healed." },
-    ],
-    links: [{ rel: "canonical", href: "/about" }],
-  }),
   component: About,
 });
 
