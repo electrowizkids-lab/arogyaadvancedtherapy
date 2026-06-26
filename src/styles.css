@@ -1,0 +1,194 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =========================================================
+   Aarogya Clinic — Design System
+   "Medical Premium meets Human Warmth"
+   ========================================================= */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-glow: var(--primary-glow);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-coral: var(--coral);
+  --color-coral-foreground: var(--coral-foreground);
+  --color-ivory: var(--ivory);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Grotesk", ui-monospace, monospace;
+
+  --shadow-soft: 0 6px 24px -10px oklch(0.45 0.08 200 / 0.18);
+  --shadow-elegant: 0 24px 60px -24px oklch(0.42 0.09 195 / 0.25);
+  --shadow-glow: 0 0 60px -10px oklch(0.65 0.14 195 / 0.45);
+
+  --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--primary-glow) 100%);
+  --gradient-warm: linear-gradient(135deg, var(--coral) 0%, oklch(0.72 0.16 35) 100%);
+  --gradient-hero: linear-gradient(180deg, transparent 0%, oklch(0.42 0.09 195 / 0.65) 100%);
+  --gradient-ivory: linear-gradient(180deg, var(--background) 0%, var(--ivory) 100%);
+
+  --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Light Background #FAFBFC */
+  --background: oklch(0.99 0.003 220);
+  /* Charcoal #1A1A2E */
+  --foreground: oklch(0.18 0.03 270);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.03 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.03 270);
+
+  /* Deep Medical Teal #0A7B83 */
+  --primary: oklch(0.52 0.09 195);
+  --primary-foreground: oklch(0.98 0.01 80);
+  --primary-glow: oklch(0.68 0.13 190);
+
+  /* Warm Ivory #F8F4EF */
+  --ivory: oklch(0.965 0.012 80);
+  --secondary: oklch(0.965 0.012 80);
+  --secondary-foreground: oklch(0.22 0.03 270);
+
+  --muted: oklch(0.955 0.008 220);
+  --muted-foreground: oklch(0.48 0.02 260);
+
+  --accent: oklch(0.94 0.025 195);
+  --accent-foreground: oklch(0.32 0.07 200);
+
+  /* Vibrant Coral #E8643A */
+  --coral: oklch(0.66 0.18 35);
+  --coral-foreground: oklch(0.99 0.005 60);
+
+  /* Recovery Green #2ECC71 */
+  --success: oklch(0.74 0.18 150);
+  --success-foreground: oklch(0.15 0.05 150);
+
+  --destructive: oklch(0.6 0.24 27);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --border: oklch(0.92 0.012 220);
+  --input: oklch(0.92 0.012 220);
+  --ring: oklch(0.52 0.09 195);
+}
+
+.dark {
+  --background: oklch(0.16 0.02 240);
+  --foreground: oklch(0.96 0.008 80);
+  --card: oklch(0.21 0.025 240);
+  --card-foreground: oklch(0.96 0.008 80);
+  --popover: oklch(0.21 0.025 240);
+  --popover-foreground: oklch(0.96 0.008 80);
+  --primary: oklch(0.68 0.12 190);
+  --primary-foreground: oklch(0.14 0.03 240);
+  --primary-glow: oklch(0.78 0.13 185);
+  --ivory: oklch(0.24 0.02 80);
+  --secondary: oklch(0.26 0.02 240);
+  --secondary-foreground: oklch(0.96 0.008 80);
+  --muted: oklch(0.24 0.02 240);
+  --muted-foreground: oklch(0.7 0.02 240);
+  --accent: oklch(0.3 0.05 195);
+  --accent-foreground: oklch(0.95 0.02 195);
+  --coral: oklch(0.7 0.16 35);
+  --coral-foreground: oklch(0.14 0.03 240);
+  --success: oklch(0.76 0.16 150);
+  --success-foreground: oklch(0.14 0.03 150);
+  --destructive: oklch(0.65 0.2 22);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.68 0.12 190);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .font-serif { font-family: var(--font-serif); letter-spacing: -0.02em; }
+  .font-display { font-family: var(--font-serif); }
+  .font-mono { font-family: var(--font-mono); }
+}
+
+/* ===== Reusable utility classes ===== */
+@utility glass {
+  background: color-mix(in oklab, var(--color-card) 70%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+}
+
+@utility gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+}
+
+@utility hover-lift {
+  transition: transform 0.4s var(--transition-smooth), box-shadow 0.4s var(--transition-smooth);
+  &:hover { transform: translateY(-4px); box-shadow: var(--shadow-elegant); }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 oklch(0.74 0.18 150 / 0.6); }
+  70% { box-shadow: 0 0 0 16px oklch(0.74 0.18 150 / 0); }
+  100% { box-shadow: 0 0 0 0 oklch(0.74 0.18 150 / 0); }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes fade-up {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-pulse-ring { animation: pulse-ring 2s infinite; }
+.animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.7s var(--transition-smooth) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
