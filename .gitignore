@@ -19,6 +19,8 @@ dist-ssr
 *.local
 .tanstack
 .wrangler
+dist.zip
+*.zip
 
 # Wrangler / Cloudflare
 .wrangler/
